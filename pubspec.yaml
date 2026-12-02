@@ -1,4 +1,3 @@
-
 name: miaged
 description: "A new Flutter project."
 
@@ -28,6 +27,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Images des vêtements
+  # Images des vêtements et arrière-plan
   assets:
     - assets/images/

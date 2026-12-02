@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/app_user.dart';
 import '../models/clothing.dart';
 import '../services/cart_service.dart';
-import '../widgets/clothing_image.dart';
+import '../theme.dart';
+import '../widgets/clothing_card.dart';
 
 /// Onglet "Panier" (US#4) : liste, total général, suppression par une croix.
 class CartPage extends StatefulWidget {
@@ -60,30 +61,13 @@ class _CartPageState extends State<CartPage> {
               Expanded(
                 child: items.isEmpty
                     ? const Center(child: Text('Votre panier est vide.'))
-                    : ListView.separated(
+                    : ListView.builder(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = items[index];
-                          return ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: ClothingImage(
-                                source: item.image,
-                                width: 64,
-                                height: 80,
-                              ),
-                            ),
-                            title: Text(
-                              item.titre,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: Text(
-                                'Taille : ${item.taille}  •  ${item.prixFormate}'),
+                          return ClothingCard(
+                            clothing: item,
                             trailing: IconButton(
                               icon: const Icon(Icons.close, color: Colors.red),
                               tooltip: 'Retirer',
@@ -109,7 +93,9 @@ class _CartPageState extends State<CartPage> {
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     Text('${total.toStringAsFixed(2)} €',
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: kPrimary)),
                   ],
                 ),
               ),
