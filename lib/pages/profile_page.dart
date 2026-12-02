@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/app_user.dart';
 import '../services/user_service.dart';
+import 'add_clothing_page.dart';
 import 'login_page.dart';
 
 /// Onglet "Profil" (US#5) : consultation, modification, déconnexion.
@@ -191,6 +192,18 @@ class _ProfilePageState extends State<ProfilePage> {
                         decoration: const InputDecoration(labelText: 'Ville'),
                       ),
                       const SizedBox(height: 28),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const AddClothingPage(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.add),
+                        label: const Text('Ajouter un vêtement'),
+                      ),
+                      const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: _logout,
                         style: ElevatedButton.styleFrom(

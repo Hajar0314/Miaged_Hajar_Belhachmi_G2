@@ -14,4 +14,9 @@ class ClothingService {
               .toList(),
         );
   }
+
+  /// Ajoute un nouveau vêtement dans la collection `clothes`.
+  Future<void> addClothing(Clothing clothing) {
+    return _db.collection('clothes').add(clothing.toMap());
+  }
 }
