@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -22,13 +23,12 @@
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
+    screen that the device obstructs, such as the display cutout, the rounded
     corners of the screen, or a home indicator.
 
     Without it, the browser keeps the app clear of them, and `SafeArea` and
     `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
+    screen, and it's up to the app to keep its own content out of them.
   -->
   <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
 
@@ -43,6 +43,11 @@
 
   <title>miaged</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="ai.js"></script>
+
 </head>
 <body>
   <!--
