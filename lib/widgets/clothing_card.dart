@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/clothing.dart';
-import '../theme.dart';
 import 'clothing_image.dart';
+
+/// Turquoise foncé : meilleur contraste que le turquoise de la barre du haut
+/// pour le texte sur fond blanc.
+const Color _kPriceColor = Color(0xFF00838F);
 
 /// Carte d'un vêtement (image, titre, taille, prix), utilisée dans la liste
 /// des vêtements et dans le panier.
@@ -23,21 +26,36 @@ class ClothingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 1.5,
+      elevation: 2,
+      shadowColor: Colors.black.withAlpha(40),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 112,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              ClothingImage(source: clothing.image, width: 96, height: 112),
-              const SizedBox(width: 12),
+              // Image arrondie
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ClothingImage(
+                  source: clothing.image,
+                  width: 92,
+                  height: 112,
+                ),
+              ),
+              const SizedBox(width: 14),
+
+              // Titre, taille, prix
               Expanded(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -45,25 +63,46 @@ class ClothingCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF263238),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text('Taille : ${clothing.taille}',
-                        style: TextStyle(color: Colors.grey.shade600)),
                     const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0F7FA),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Taille : ${clothing.taille}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: _kPriceColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Text(
                       clothing.prixFormate,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 19,
                         fontWeight: FontWeight.bold,
-                        color: kPrimary,
+                        color: _kPriceColor,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (trailing != null) trailing!,
-              const SizedBox(width: 4),
+
+              // À droite : action du panier, ou flèche indiquant un clic possible
+              if (trailing != null)
+                trailing!
+              else if (onTap != null)
+                Icon(Icons.chevron_right, color: Colors.grey.shade400),
             ],
           ),
         ),
