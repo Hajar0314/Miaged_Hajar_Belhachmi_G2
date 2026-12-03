@@ -8,7 +8,14 @@ import '../models/ai_result.dart';
 import '../models/clothing.dart';
 import '../services/clothing_service.dart';
 import '../services/image_ai_service.dart';
+import '../theme.dart';
 import '../widgets/clothing_image.dart';
+
+/// Turquoise foncé : texte et boutons bien contrastés sur fond blanc.
+const Color _kDark = Color(0xFF00838F);
+
+/// Fond turquoise très clair (zones de l'image et de la catégorie).
+const Color _kTint = Color(0xFFE0F7FA);
 
 /// Formulaire d'ajout d'un vêtement (US#6).
 /// La catégorie est déterminée automatiquement par le modèle d'IA
@@ -21,6 +28,8 @@ class AddClothingPage extends StatefulWidget {
 }
 
 class _AddClothingPageState extends State<AddClothingPage> {
+  static const double _maxWidth = 560;
+
   final _picker = ImagePicker();
   final _ai = ImageAiService();
   final _clothingService = ClothingService();
@@ -146,128 +155,295 @@ class _AddClothingPageState extends State<AddClothingPage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nouveau vêtement'),
-        actions: [
-          TextButton(
-            onPressed: _saving || _analyzing ? null : _save,
-            child: const Text(
-              'Valider',
-              style:
-                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
+  // ---------------------------------------------------------------
+  // Éléments de design
+  // ---------------------------------------------------------------
+
+  /// Carte blanche arrondie qui regroupe une section du formulaire.
+  Widget _section({required String title, required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(18),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: kPrimary,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF263238),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
+
+  /// Style commun des champs : fond doux, bordure arrondie, focus turquoise.
+  InputDecoration _decoration(
+    String label, {
+    String? helper,
+    String? suffixText,
+    Widget? suffixIcon,
+    Color fill = const Color(0xFFF7FAFB),
+  }) {
+    OutlineInputBorder border(Color color, [double width = 1]) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    return InputDecoration(
+      labelText: label,
+      helperText: helper,
+      suffixText: suffixText,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: fill,
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      labelStyle: TextStyle(color: Colors.grey.shade700),
+      floatingLabelStyle:
+          const TextStyle(color: _kDark, fontWeight: FontWeight.w600),
+      border: border(Colors.grey.shade300),
+      enabledBorder: border(Colors.grey.shade300),
+      focusedBorder: border(kPrimary, 2),
+    );
+  }
+
+  Widget _imageArea() {
+    return Container(
+      height: 260,
+      decoration: BoxDecoration(
+        color: _kTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: kPrimary.withAlpha(110), width: 1.5),
+      ),
+      child: _analyzing
+          ? const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: kPrimary),
+                  SizedBox(height: 14),
+                  Text(
+                    'Analyse de l\'image par l\'IA...',
+                    style: TextStyle(color: _kDark, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            )
+          : _imageDataUrl == null
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.image_outlined,
+                          size: 60, color: _kDark),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Aucune image sélectionnée',
+                        style: TextStyle(color: Colors.grey.shade700),
+                      ),
+                    ],
+                  ),
+                )
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: Container(
+                    color: Colors.white,
+                    child: ClothingImage(
+                      source: _imageDataUrl!,
+                      width: double.infinity,
+                      height: 260,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = _saving || _analyzing;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nouveau vêtement')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // --- Image ---
-                Container(
-                  height: 260,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
+                // --- Section 1 : image ---
+                _section(
+                  title: 'Photo du vêtement',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _imageArea(),
+                      const SizedBox(height: 14),
+                      OutlinedButton.icon(
+                        onPressed: _analyzing ? null : _pickImage,
+                        icon: const Icon(Icons.upload),
+                        label: Text(_imageDataUrl == null
+                            ? 'Choisir une image'
+                            : 'Changer l\'image'),
+                      ),
+                    ],
                   ),
-                  child: _analyzing
-                      ? const Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircularProgressIndicator(),
-                              SizedBox(height: 12),
-                              Text('Analyse de l\'image par l\'IA...'),
-                            ],
-                          ),
-                        )
-                      : _imageDataUrl == null
-                          ? const Center(
-                              child: Icon(Icons.image_outlined,
-                                  size: 64, color: Colors.grey),
-                            )
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: ClothingImage(
-                                source: _imageDataUrl!,
-                                width: double.infinity,
-                                height: 260,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _analyzing ? null : _pickImage,
-                  icon: const Icon(Icons.upload),
-                  label: Text(
-                      _imageDataUrl == null ? 'Choisir une image' : 'Changer l\'image'),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
-                // --- Champs ---
-                TextField(
-                  controller: _titreCtrl,
-                  decoration: const InputDecoration(labelText: 'Titre'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _categorieCtrl,
-                  readOnly: true, // non éditable : défini par l'IA
-                  enableInteractiveSelection: false,
-                  decoration: InputDecoration(
-                    labelText: 'Catégorie (détectée par l\'IA)',
-                    helperText: _imageDataUrl != null &&
-                            _aiWarning == null &&
-                            _confidence > 0
-                        ? 'Confiance : ${(_confidence * 100).toStringAsFixed(0)} %'
-                        : _aiWarning,
-                    suffixIcon: const Icon(Icons.auto_awesome, size: 18),
+                // --- Section 2 : informations ---
+                _section(
+                  title: 'Informations',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        controller: _titreCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: _decoration('Titre'),
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: _categorieCtrl,
+                        readOnly: true, // non éditable : défini par l'IA
+                        enableInteractiveSelection: false,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: _kDark,
+                        ),
+                        decoration: _decoration(
+                          'Catégorie (détectée par l\'IA)',
+                          fill: _kTint,
+                          helper: _imageDataUrl != null &&
+                                  _aiWarning == null &&
+                                  _confidence > 0
+                              ? 'Confiance : ${(_confidence * 100).toStringAsFixed(0)} %'
+                              : _aiWarning,
+                          suffixIcon:
+                              const Icon(Icons.auto_awesome, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _tailleCtrl,
+                              decoration: _decoration('Taille'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _marqueCtrl,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: _decoration('Marque'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: _prixCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d*[.,]?\d{0,2}')),
+                        ],
+                        decoration: _decoration('Prix', suffixText: '€'),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _tailleCtrl,
-                  decoration: const InputDecoration(labelText: 'Taille'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _marqueCtrl,
-                  decoration: const InputDecoration(labelText: 'Marque'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _prixCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d*[.,]?\d{0,2}')),
-                  ],
-                  decoration: const InputDecoration(
-                    labelText: 'Prix (€)',
-                  ),
-                ),
-                const SizedBox(height: 28),
-                ElevatedButton(
-                  onPressed: _saving || _analyzing ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Valider'),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+
+      // --- « Valider » en bas : large, foncé, toujours visible ---
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(25),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _maxWidth),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: busy ? null : _save,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _kDark,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.grey.shade300,
+                      minimumSize: const Size.fromHeight(54),
+                      elevation: 3,
+                      textStyle: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: _saving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Valider'),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
