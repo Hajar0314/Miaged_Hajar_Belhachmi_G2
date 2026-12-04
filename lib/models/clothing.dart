@@ -40,13 +40,13 @@ class Clothing {
   }
 
   Map<String, dynamic> toMap() => {
-        'titre': titre,
-        'categorie': categorie,
-        'taille': taille,
-        'marque': marque,
-        'prix': prix,
-        'image': image,
-      };
+    'titre': titre,
+    'categorie': categorie,
+    'taille': taille,
+    'marque': marque,
+    'prix': prix,
+    'image': image,
+  };
 
   /// Prix affiché, ex. "59.90 €".
   String get prixFormate => '${prix.toStringAsFixed(2)} €';

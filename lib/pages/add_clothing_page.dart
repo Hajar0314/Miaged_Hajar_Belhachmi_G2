@@ -1,6 +1,4 @@
-import 'dart:typed_data';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -10,12 +8,7 @@ import '../services/clothing_service.dart';
 import '../services/image_ai_service.dart';
 import '../theme.dart';
 import '../widgets/clothing_image.dart';
-
-/// Turquoise foncé : texte et boutons bien contrastés sur fond blanc.
-const Color _kDark = Color(0xFF00838F);
-
-/// Fond turquoise très clair (zones de l'image et de la catégorie).
-const Color _kTint = Color(0xFFE0F7FA);
+import '../utils/app_message.dart';
 
 /// Formulaire d'ajout d'un vêtement (US#6).
 /// La catégorie est déterminée automatiquement par le modèle d'IA
@@ -56,12 +49,6 @@ class _AddClothingPageState extends State<AddClothingPage> {
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
   Future<void> _pickImage() async {
     try {
       final file = await _picker.pickImage(source: ImageSource.gallery);
@@ -72,7 +59,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
         _aiWarning = null;
       });
 
-      final Uint8List bytes = await file.readAsBytes();
+      final bytes = await file.readAsBytes();
       final mime = file.mimeType ?? 'image/jpeg';
 
       AiResult result;
@@ -91,7 +78,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
       if (!mounted) return;
       if (result.imageDataUrl.isEmpty) {
         setState(() => _analyzing = false);
-        _showMessage('Image illisible, essayez-en une autre.');
+        showMessage('Image illisible, essayez-en une autre.');
         return;
       }
 
@@ -111,7 +98,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
     } catch (e) {
       debugPrint('[ADD] Erreur sélection image : $e');
       if (mounted) setState(() => _analyzing = false);
-      _showMessage('Impossible de charger l\'image.');
+      showMessage('Impossible de charger l\'image.');
     }
   }
 
@@ -124,25 +111,27 @@ class _AddClothingPageState extends State<AddClothingPage> {
     final prix = double.tryParse(_prixCtrl.text.trim().replaceAll(',', '.'));
 
     if (_imageDataUrl == null) {
-      _showMessage('Veuillez choisir une image.');
+      showMessage('Veuillez choisir une image.');
       return;
     }
     if (titre.isEmpty || taille.isEmpty || marque.isEmpty || prix == null) {
-      _showMessage('Veuillez remplir tous les champs.');
+      showMessage('Veuillez remplir tous les champs.');
       return;
     }
 
     setState(() => _saving = true);
     try {
-      await _clothingService.addClothing(Clothing(
-        id: '',
-        titre: titre,
-        categorie: _categorieCtrl.text,
-        taille: taille,
-        marque: marque,
-        prix: prix,
-        image: _imageDataUrl!,
-      ));
+      await _clothingService.addClothing(
+        Clothing(
+          id: '',
+          titre: titre,
+          categorie: _categorieCtrl.text,
+          taille: taille,
+          marque: marque,
+          prix: prix,
+          image: _imageDataUrl!,
+        ),
+      );
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
@@ -150,7 +139,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
         ..showSnackBar(const SnackBar(content: Text('Vêtement ajouté.')));
     } catch (e) {
       debugPrint('[ADD] Erreur enregistrement : $e');
-      _showMessage('Impossible d\'enregistrer le vêtement.');
+      showMessage('Impossible d\'enregistrer le vêtement.');
       if (mounted) setState(() => _saving = false);
     }
   }
@@ -194,7 +183,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF263238),
+                  color: kTextDark,
                 ),
               ),
             ],
@@ -228,11 +217,12 @@ class _AddClothingPageState extends State<AddClothingPage> {
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: fill,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       labelStyle: TextStyle(color: Colors.grey.shade700),
-      floatingLabelStyle:
-          const TextStyle(color: _kDark, fontWeight: FontWeight.w600),
+      floatingLabelStyle: const TextStyle(
+        color: kPrimaryDark,
+        fontWeight: FontWeight.w600,
+      ),
       border: border(Colors.grey.shade300),
       enabledBorder: border(Colors.grey.shade300),
       focusedBorder: border(kPrimary, 2),
@@ -243,7 +233,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
     return Container(
       height: 260,
       decoration: BoxDecoration(
-        color: _kTint,
+        color: kPrimaryLight,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: kPrimary.withAlpha(110), width: 1.5),
       ),
@@ -256,38 +246,44 @@ class _AddClothingPageState extends State<AddClothingPage> {
                   SizedBox(height: 14),
                   Text(
                     'Analyse de l\'image par l\'IA...',
-                    style: TextStyle(color: _kDark, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      color: kPrimaryDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
             )
           : _imageDataUrl == null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.image_outlined,
-                          size: 60, color: _kDark),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Aucune image sélectionnée',
-                        style: TextStyle(color: Colors.grey.shade700),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.image_outlined,
+                    size: 60,
+                    color: kPrimaryDark,
                   ),
-                )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(15),
-                  child: Container(
-                    color: Colors.white,
-                    child: ClothingImage(
-                      source: _imageDataUrl!,
-                      width: double.infinity,
-                      height: 260,
-                      fit: BoxFit.contain,
-                    ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Aucune image sélectionnée',
+                    style: TextStyle(color: Colors.grey.shade700),
                   ),
+                ],
+              ),
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Container(
+                color: Colors.white,
+                child: ClothingImage(
+                  source: _imageDataUrl!,
+                  width: double.infinity,
+                  height: 260,
+                  fit: BoxFit.contain,
                 ),
+              ),
+            ),
     );
   }
 
@@ -316,9 +312,11 @@ class _AddClothingPageState extends State<AddClothingPage> {
                       OutlinedButton.icon(
                         onPressed: _analyzing ? null : _pickImage,
                         icon: const Icon(Icons.upload),
-                        label: Text(_imageDataUrl == null
-                            ? 'Choisir une image'
-                            : 'Changer l\'image'),
+                        label: Text(
+                          _imageDataUrl == null
+                              ? 'Choisir une image'
+                              : 'Changer l\'image',
+                        ),
                       ),
                     ],
                   ),
@@ -343,18 +341,18 @@ class _AddClothingPageState extends State<AddClothingPage> {
                         enableInteractiveSelection: false,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: _kDark,
+                          color: kPrimaryDark,
                         ),
                         decoration: _decoration(
                           'Catégorie (détectée par l\'IA)',
-                          fill: _kTint,
-                          helper: _imageDataUrl != null &&
+                          fill: kPrimaryLight,
+                          helper:
+                              _imageDataUrl != null &&
                                   _aiWarning == null &&
                                   _confidence > 0
                               ? 'Confiance : ${(_confidence * 100).toStringAsFixed(0)} %'
                               : _aiWarning,
-                          suffixIcon:
-                              const Icon(Icons.auto_awesome, size: 18),
+                          suffixIcon: const Icon(Icons.auto_awesome, size: 18),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -381,10 +379,12 @@ class _AddClothingPageState extends State<AddClothingPage> {
                       TextField(
                         controller: _prixCtrl,
                         keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
+                          decimal: true,
+                        ),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*[.,]?\d{0,2}')),
+                            RegExp(r'^\d*[.,]?\d{0,2}'),
+                          ),
                         ],
                         decoration: _decoration('Prix', suffixText: '€'),
                       ),
@@ -421,7 +421,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
                   child: ElevatedButton(
                     onPressed: busy ? null : _save,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _kDark,
+                      backgroundColor: kPrimaryDark,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor: Colors.grey.shade300,
                       minimumSize: const Size.fromHeight(54),

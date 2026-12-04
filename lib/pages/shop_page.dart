@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
 import '../models/clothing.dart';
@@ -54,7 +54,9 @@ class _ShopPageState extends State<ShopPage> {
           if (snapshot.hasError) {
             debugPrint('[SHOP] Erreur : ${snapshot.error}');
             return _message(
-                Icons.error_outline, 'Impossible de charger les vêtements.');
+              Icons.error_outline,
+              'Impossible de charger les vêtements.',
+            );
           }
           if (!snapshot.hasData) {
             return const Center(
@@ -70,8 +72,10 @@ class _ShopPageState extends State<ShopPage> {
             builder: (context, constraints) {
               // Marges latérales qui centrent le contenu sur grand écran,
               // tout en gardant toute la largeur pour le défilement.
-              final side =
-                  math.max(0.0, (constraints.maxWidth - _maxContentWidth) / 2);
+              final side = math.max(
+                0.0,
+                (constraints.maxWidth - _maxContentWidth) / 2,
+              );
 
               return ListView.builder(
                 padding: EdgeInsets.fromLTRB(side, 10, side, 16),

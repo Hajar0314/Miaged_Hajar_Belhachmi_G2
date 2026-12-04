@@ -29,10 +29,10 @@ class AppUser {
   }
 
   Map<String, dynamic> toMap() => {
-        'password': password,
-        'birthday': birthday,
-        'address': address,
-        'postalCode': postalCode,
-        'city': city,
-      };
+    'password': password,
+    'birthday': birthday,
+    'address': address,
+    'postalCode': postalCode,
+    'city': city,
+  };
 }

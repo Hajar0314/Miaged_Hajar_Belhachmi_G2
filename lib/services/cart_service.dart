@@ -13,10 +13,9 @@ class CartService {
   /// Flux en temps réel du panier.
   Stream<List<Clothing>> watchCart(String login) {
     return _cart(login).snapshots().map(
-          (snap) => snap.docs
-              .map((doc) => Clothing.fromMap(doc.id, doc.data()))
-              .toList(),
-        );
+      (snap) =>
+          snap.docs.map((doc) => Clothing.fromMap(doc.id, doc.data())).toList(),
+    );
   }
 
   /// Ajoute un vêtement au panier. Retourne false s'il y était déjà.

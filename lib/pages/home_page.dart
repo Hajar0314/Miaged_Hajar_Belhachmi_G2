@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
 import '../services/cart_service.dart';
@@ -83,7 +83,9 @@ class _HomePageState extends State<HomePage> {
                 unselectedItemColor: Colors.grey.shade500,
                 selectedFontSize: 13,
                 unselectedFontSize: 12,
-                selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+                selectedLabelStyle: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
                 showUnselectedLabels: true,
                 items: [
                   const BottomNavigationBarItem(

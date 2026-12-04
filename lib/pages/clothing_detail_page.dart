@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
 import '../models/clothing.dart';
 import '../services/cart_service.dart';
 import '../widgets/clothing_image.dart';
-
-/// Turquoise foncé : bon contraste sur fond blanc.
-const Color _kPriceColor = Color(0xFF00838F);
+import '../theme.dart';
+import '../utils/app_message.dart';
 
 /// Détail d'un vêtement (US#3).
 class ClothingDetailPage extends StatefulWidget {
@@ -28,23 +27,17 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
   final _cartService = CartService();
   bool _adding = false;
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
   Future<void> _addToCart() async {
     if (_adding) return;
     setState(() => _adding = true);
     try {
-      final added =
-          await _cartService.add(widget.user.login, widget.clothing);
-      _showMessage(
-          added ? 'Ajouté au panier.' : 'Ce vêtement est déjà dans votre panier.');
+      final added = await _cartService.add(widget.user.login, widget.clothing);
+      showMessage(
+        added ? 'Ajouté au panier.' : 'Ce vêtement est déjà dans votre panier.',
+      );
     } catch (e) {
       debugPrint('[CART] Erreur ajout : $e');
-      _showMessage('Impossible d\'ajouter au panier.');
+      showMessage('Impossible d\'ajouter au panier.');
     } finally {
       if (mounted) setState(() => _adding = false);
     }
@@ -60,24 +53,29 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFE0F7FA),
+              color: kPrimaryLight,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, size: 20, color: _kPriceColor),
+            child: Icon(icon, size: 20, color: kPrimaryDark),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                ),
                 const SizedBox(height: 2),
-                Text(value,
-                    style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF263238))),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: kTextDark,
+                  ),
+                ),
               ],
             ),
           ),
@@ -143,7 +141,7 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF263238),
+                                color: kTextDark,
                               ),
                             ),
                           ),
@@ -153,14 +151,18 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: _kPriceColor,
+                              color: kPrimaryDark,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       Divider(color: Colors.grey.shade200),
-                      _infoRow(Icons.category_outlined, 'Catégorie', c.categorie),
+                      _infoRow(
+                        Icons.category_outlined,
+                        'Catégorie',
+                        c.categorie,
+                      ),
                       _infoRow(Icons.straighten, 'Taille', c.taille),
                       _infoRow(Icons.sell_outlined, 'Marque', c.marque),
                     ],
@@ -188,7 +190,8 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Center(
-              heightFactor: 1, // la barre prend uniquement la hauteur des boutons
+              heightFactor:
+                  1, // la barre prend uniquement la hauteur des boutons
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _maxWidth),
                 child: Row(

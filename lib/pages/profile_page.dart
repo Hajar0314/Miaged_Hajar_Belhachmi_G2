@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/app_user.dart';
 import '../services/user_service.dart';
 import 'add_clothing_page.dart';
 import 'login_page.dart';
+import '../theme.dart';
+import '../utils/app_message.dart';
 
 /// Onglet "Profil" (US#5) : consultation, modification, déconnexion.
 class ProfilePage extends StatefulWidget {
@@ -67,12 +69,6 @@ class _ProfilePageState extends State<ProfilePage> {
     if (mounted) setState(() => _loading = false);
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
   DateTime _parseBirthday(String text) {
     try {
       final p = text.split('/');
@@ -101,23 +97,25 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _save() async {
     if (_saving) return;
     if (_passwordCtrl.text.isEmpty) {
-      _showMessage('Le mot de passe ne peut pas être vide.');
+      showMessage('Le mot de passe ne peut pas être vide.');
       return;
     }
     setState(() => _saving = true);
     try {
-      await _userService.updateUser(AppUser(
-        login: widget.user.login,
-        password: _passwordCtrl.text,
-        birthday: _birthdayCtrl.text.trim(),
-        address: _addressCtrl.text.trim(),
-        postalCode: _postalCodeCtrl.text.trim(),
-        city: _cityCtrl.text.trim(),
-      ));
-      _showMessage('Profil enregistré.');
+      await _userService.updateUser(
+        AppUser(
+          login: widget.user.login,
+          password: _passwordCtrl.text,
+          birthday: _birthdayCtrl.text.trim(),
+          address: _addressCtrl.text.trim(),
+          postalCode: _postalCodeCtrl.text.trim(),
+          city: _cityCtrl.text.trim(),
+        ),
+      );
+      showMessage('Profil enregistré.');
     } catch (e) {
       debugPrint('[PROFIL] Erreur d\'enregistrement : $e');
-      _showMessage('Impossible d\'enregistrer le profil.');
+      showMessage('Impossible d\'enregistrer le profil.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -175,7 +173,7 @@ class _ProfilePageState extends State<ProfilePage> {
             prefixIcon: Icon(
               prefixIcon,
               size: 20,
-              color: iconColor ?? Colors.teal.shade700,
+              color: iconColor ?? kPrimaryDark,
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 36),
             suffixIcon: suffixIcon,
@@ -187,16 +185,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final displayLogin =
-        _loginCtrl.text.isNotEmpty ? _loginCtrl.text : widget.user.login;
+    final displayLogin = _loginCtrl.text.isNotEmpty
+        ? _loginCtrl.text
+        : widget.user.login;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00A8B5),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
         title: const Text(
           'Mon profil',
           style: TextStyle(fontWeight: FontWeight.w600),
@@ -208,9 +203,11 @@ class _ProfilePageState extends State<ProfilePage> {
               onPressed: _saving || _loading ? null : _save,
               style: TextButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF00838F),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                foregroundColor: kPrimaryDark,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -297,7 +294,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
                             size: 20,
-                            color: Colors.teal.shade700,
+                            color: kPrimaryDark,
                           ),
                           onPressed: () {
                             setState(
@@ -329,7 +326,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         controller: _addressCtrl,
                         label: 'Adresse',
                         prefixIcon: Icons.location_on,
-                        iconColor: Colors.teal.shade700,
+                        iconColor: kPrimaryDark,
                       ),
                       const SizedBox(height: 10),
 
@@ -338,7 +335,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         controller: _postalCodeCtrl,
                         label: 'Code Postal',
                         prefixIcon: Icons.markunread_mailbox_outlined,
-                        iconColor: Colors.teal.shade700,
+                        iconColor: kPrimaryDark,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
@@ -351,7 +348,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         controller: _cityCtrl,
                         label: 'Ville',
                         prefixIcon: Icons.location_city_outlined,
-                        iconColor: Colors.teal.shade700,
+                        iconColor: kPrimaryDark,
                       ),
                       const SizedBox(height: 24),
 
@@ -369,7 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.black87,
                             backgroundColor: Colors.white,
-                            side: BorderSide(color: Colors.teal.shade700),
+                            side: BorderSide(color: kPrimaryDark),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),

@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/clothing.dart';
 import 'clothing_image.dart';
-
-/// Turquoise foncé : meilleur contraste que le turquoise de la barre du haut
-/// pour le texte sur fond blanc.
-const Color _kPriceColor = Color(0xFF00838F);
+import '../theme.dart';
 
 /// Carte d'un vêtement (image, titre, taille, prix), utilisée dans la liste
 /// des vêtements et dans le panier.
@@ -65,15 +62,17 @@ class ClothingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF263238),
+                        color: kTextDark,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 3),
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F7FA),
+                        color: kPrimaryLight,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -81,7 +80,7 @@ class ClothingCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: _kPriceColor,
+                          color: kPrimaryDark,
                         ),
                       ),
                     ),
@@ -91,7 +90,7 @@ class ClothingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
-                        color: _kPriceColor,
+                        color: kPrimaryDark,
                       ),
                     ),
                   ],

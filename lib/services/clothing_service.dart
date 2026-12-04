@@ -8,7 +8,10 @@ class ClothingService {
 
   /// Flux en temps réel de tous les vêtements.
   Stream<List<Clothing>> watchClothes() {
-    return _db.collection('clothes').snapshots().map(
+    return _db
+        .collection('clothes')
+        .snapshots()
+        .map(
           (snap) => snap.docs
               .map((doc) => Clothing.fromMap(doc.id, doc.data()))
               .toList(),

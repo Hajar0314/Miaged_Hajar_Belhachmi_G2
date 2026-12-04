@@ -1,12 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Couleurs et thème global de l'application MIAGED.
+/// Palette de l'application MIAGED : source unique pour toutes les couleurs.
 const Color kPrimary = Color(0xFF00BCD4); // turquoise de la barre du haut
+const Color kPrimaryDark = Color(
+  0xFF00838F,
+); // textes et boutons (bon contraste)
+const Color kPrimaryLight = Color(0xFFE0F7FA); // pastilles et zones teintées
 const Color kAccent = Color(0xFFFF9800); // orange de l'onglet actif
+const Color kTextDark = Color(0xFF263238); // titres et textes principaux
+
+/// Thème global de l'application.
 
 ThemeData buildAppTheme() {
-  final buttonShape =
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  final buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(10),
+  );
 
   return ThemeData(
     useMaterial3: true,

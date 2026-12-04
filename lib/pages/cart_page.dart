@@ -1,15 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/app_user.dart';
 import '../models/clothing.dart';
 import '../services/cart_service.dart';
 import '../theme.dart';
 import '../widgets/clothing_card.dart';
-
-/// Turquoise foncé : bon contraste sur fond blanc.
-const Color _kTotalColor = Color(0xFF00838F);
+import '../utils/app_message.dart';
 
 /// Onglet "Panier" (US#4) : liste, total général, suppression par une croix.
 class CartPage extends StatefulWidget {
@@ -38,11 +36,7 @@ class _CartPageState extends State<CartPage> {
       await _cartService.remove(widget.user.login, item.id);
     } catch (e) {
       debugPrint('[CART] Erreur suppression : $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-            const SnackBar(content: Text('Impossible de retirer ce produit.')));
+      showMessage('Impossible de retirer ce produit.');
     }
   }
 
@@ -77,8 +71,10 @@ class _CartPageState extends State<CartPage> {
           return LayoutBuilder(
             builder: (context, constraints) {
               // Marges latérales qui centrent le contenu sur grand écran.
-              final side =
-                  math.max(0.0, (constraints.maxWidth - _maxContentWidth) / 2);
+              final side = math.max(
+                0.0,
+                (constraints.maxWidth - _maxContentWidth) / 2,
+              );
 
               return Column(
                 children: [
@@ -93,8 +89,10 @@ class _CartPageState extends State<CartPage> {
                               return ClothingCard(
                                 clothing: item,
                                 trailing: IconButton(
-                                  icon: const Icon(Icons.close,
-                                      color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: Colors.red,
+                                  ),
                                   tooltip: 'Retirer',
                                   onPressed: () => _remove(item),
                                 ),
@@ -109,8 +107,9 @@ class _CartPageState extends State<CartPage> {
                     padding: EdgeInsets.fromLTRB(side + 24, 18, side + 24, 18),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(20)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withAlpha(25),
@@ -136,7 +135,7 @@ class _CartPageState extends State<CartPage> {
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: _kTotalColor,
+                            color: kPrimaryDark,
                           ),
                         ),
                       ],
