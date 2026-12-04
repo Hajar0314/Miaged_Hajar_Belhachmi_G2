@@ -20,6 +20,18 @@ MIAGED est une application Flutter qui propose des vêtements à acheter. L'util
 
 ---
 
+## Images de test pour l'IA
+
+Le dossier **[`ia/images_test/`](ia/images_test)** contient les images que j'ai utilisées pour tester mon modèle d'IA et que j'ai ajoutées dans l'application. Vous pouvez les réutiliser pour tester la prédiction de catégorie :
+
+1. Lancer l'application dans **Google Chrome** et se connecter avec un utilisateur de test
+2. Aller dans **Profil** puis ajouter un vêtement
+3. Choisir une image du dossier `ia/images_test/` : la catégorie est prédite automatiquement par l'IA
+
+> Le dossier `ia/` contient aussi le notebook d'entraînement du modèle (`MIAGED_entrainement_modele.ipynb`), la matrice de confusion et les courbes d'apprentissage.
+
+---
+
 ## Lancer le projet
 
 **Prérequis** : Flutter installé, navigateur Google Chrome, connexion internet (Firebase et TensorFlow.js sont chargés en ligne).
